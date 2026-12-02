@@ -493,7 +493,7 @@ public class CloudflareTurnstileHelper {
                 contextPath, realmName, providerId,
                 urlEncode(siteKey), urlEncode(widgetMode), urlEncode(widgetTheme),
                 enableDebugLogging ? "true" : "false")
-                + (widgetAction == null || widgetAction.isBlank() ? "" : "&action=" + urlEncode(widgetAction.trim()));
+                + (widgetAction == null ? "" : "&action=" + urlEncode(widgetAction));
     }
 
     /**

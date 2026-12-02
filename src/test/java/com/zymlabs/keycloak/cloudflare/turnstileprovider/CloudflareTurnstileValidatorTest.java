@@ -9,6 +9,7 @@ import org.keycloak.connections.httpclient.HttpClientProvider;
 import org.keycloak.models.AuthenticatorConfigModel;
 import org.keycloak.models.KeycloakSession;
 
+import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.*;
@@ -477,5 +478,29 @@ class CloudflareTurnstileValidatorTest {
         assertThat(action.getErrorCodes()).isEqualTo("action-mismatch");
         assertThat(action.getHostname()).isEqualTo("login.example.com");
         assertThat(action.getRawResponse()).isEqualTo("{\"success\":true}");
+    }
+
+    @Test
+    @DisplayName("expectedAction should trim the setting, and be null when it is unset or blank")
+    void testExpectedAction() {
+        assertThat(CloudflareTurnstileValidator.expectedAction(Map.of(
+                CloudflareTurnstileAuthenticator.CONFIG_EXPECTED_ACTION, " sign-up_2 "))).isEqualTo("sign-up_2");
+        assertThat(CloudflareTurnstileValidator.expectedAction(Map.of(
+                CloudflareTurnstileAuthenticator.CONFIG_EXPECTED_ACTION, " "))).isNull();
+        assertThat(CloudflareTurnstileValidator.expectedAction(TestUtils.defaultConfig())).isNull();
+    }
+
+    @Test
+    @DisplayName("checkExpected should refuse every token when the expected action isn't one Cloudflare allows")
+    void testCheckExpected_InvalidAction() {
+        for (String invalid : List.of("sign up", "a".repeat(33), "signup!")) {
+            CloudflareTurnstileService.TurnstileVerificationResult result = CloudflareTurnstileValidator.checkExpected(
+                    solved("login.example.com", invalid), Map.of(CloudflareTurnstileAuthenticator.CONFIG_EXPECTED_ACTION, invalid));
+
+            assertThat(result.isSuccess()).as(invalid).isFalse();
+            assertThat(result.getErrorCodes()).as(invalid).isEqualTo("action-mismatch");
+        }
+        assertThat(CloudflareTurnstileValidator.checkExpected(solved("login.example.com", "a".repeat(32)),
+                Map.of(CloudflareTurnstileAuthenticator.CONFIG_EXPECTED_ACTION, "a".repeat(32))).isSuccess()).isTrue();
     }
 }

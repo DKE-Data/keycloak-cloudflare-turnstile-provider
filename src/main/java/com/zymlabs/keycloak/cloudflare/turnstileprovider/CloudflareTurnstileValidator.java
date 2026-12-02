@@ -6,6 +6,7 @@ import org.keycloak.models.AuthenticatorConfigModel;
 
 import java.util.Arrays;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
  * Shared utility class for Turnstile validation logic used across different authenticator types.
@@ -14,6 +15,7 @@ import java.util.Map;
 public class CloudflareTurnstileValidator {
 
     private static final Logger logger = Logger.getLogger(CloudflareTurnstileValidator.class);
+    private static final Pattern VALID_ACTION = Pattern.compile("[A-Za-z0-9_-]{1,32}");
 
     /**
      * Validation result containing success status and optional error information.
@@ -197,12 +199,29 @@ public class CloudflareTurnstileValidator {
             logger.warnf("Turnstile token was solved on hostname %s, expected one of %s", result.getHostname(), hostnames);
             return mismatch(result, "hostname-mismatch");
         }
-        String action = config.get(CloudflareTurnstileAuthenticator.CONFIG_EXPECTED_ACTION);
-        if (action != null && !action.isBlank() && !action.trim().equals(result.getAction())) {
+        String action = expectedAction(config);
+        if (action != null && !(VALID_ACTION.matcher(action).matches() && action.equals(result.getAction()))) {
             logger.warnf("Turnstile token was solved for action %s, expected %s", result.getAction(), action);
             return mismatch(result, "action-mismatch");
         }
         return result;
+    }
+
+    /**
+     * The expected action ({@code expectedAction}), trimmed; null when unset. One Cloudflare doesn't
+     * allow (1-32 letters, digits, - and _) is logged and kept, so no token passes.
+     */
+    public static String expectedAction(Map<String, String> config) {
+        String action = config.get(CloudflareTurnstileAuthenticator.CONFIG_EXPECTED_ACTION);
+        if (action == null || action.isBlank()) {
+            return null;
+        }
+        action = action.trim();
+        if (!VALID_ACTION.matcher(action).matches()) {
+            logger.warnf("Cloudflare Turnstile setting %s (%s) is not a valid action (1-32 letters, digits, - and _): "
+                    + "every token is refused", CloudflareTurnstileAuthenticator.CONFIG_EXPECTED_ACTION, action);
+        }
+        return action;
     }
 
     private static CloudflareTurnstileService.TurnstileVerificationResult mismatch(

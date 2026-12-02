@@ -106,7 +106,7 @@ public class CloudflareTurnstileFormAction implements FormAction {
         WidgetAppearance widgetAppearance = WidgetAppearance.fromConfig(configMap.get(CloudflareTurnstileAuthenticator.CONFIG_WIDGET_APPEARANCE));
         String widgetMode = widgetAppearance.value();
         String widgetTheme = configMap.getOrDefault(CloudflareTurnstileAuthenticator.CONFIG_WIDGET_THEME, "auto");
-        String widgetAction = configMap.get(CloudflareTurnstileAuthenticator.CONFIG_EXPECTED_ACTION);
+        String widgetAction = CloudflareTurnstileValidator.expectedAction(configMap);
         String implementationMethod = configMap.getOrDefault(CONFIG_IMPLEMENTATION_METHOD, METHOD_SCRIPT_INJECTION);
         boolean enableDebugLogging = Boolean.parseBoolean(
                 configMap.getOrDefault(CloudflareTurnstileAuthenticator.CONFIG_ENABLE_DEBUG_LOGGING, "false"));

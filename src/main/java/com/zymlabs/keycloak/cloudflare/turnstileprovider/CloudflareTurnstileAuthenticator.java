@@ -179,8 +179,8 @@ public class CloudflareTurnstileAuthenticator extends AbstractUsernameFormAuthen
                 break;
             case METHOD_SEPARATE_PAGE:
             default:
-                displaySeparatePage(context, siteKey, widgetAppearance, widgetTheme, configMap.get(CONFIG_EXPECTED_ACTION),
-                        enableDebugLogging, isRegistrationFlow);
+                displaySeparatePage(context, siteKey, widgetAppearance, widgetTheme,
+                        CloudflareTurnstileValidator.expectedAction(configMap), enableDebugLogging, isRegistrationFlow);
                 break;
         }
     }
@@ -193,7 +193,7 @@ public class CloudflareTurnstileAuthenticator extends AbstractUsernameFormAuthen
                 configMap.get(CONFIG_SITE_KEY), WidgetAppearance.fromConfig(configMap.get(CONFIG_WIDGET_APPEARANCE)).value(),
                 configMap.getOrDefault(CONFIG_WIDGET_THEME, "auto"),
                 Boolean.parseBoolean(configMap.getOrDefault(CONFIG_ENABLE_DEBUG_LOGGING, "false")),
-                configMap.get(CONFIG_EXPECTED_ACTION)));
+                CloudflareTurnstileValidator.expectedAction(configMap)));
         form.addScript(CloudflareTurnstileHelper.buildInjectorJsUrl(context.getUriInfo(), realmName, providerId));
     }
 
@@ -249,7 +249,7 @@ public class CloudflareTurnstileAuthenticator extends AbstractUsernameFormAuthen
                     .setAttribute("turnstileSkipped", false)
                     .setAttribute("turnstileSiteKey", configMap.get(CONFIG_SITE_KEY))
                     .setAttribute("turnstileTheme", configMap.getOrDefault(CONFIG_WIDGET_THEME, "auto"))
-                    .setAttribute("turnstileAction", configMap.get(CONFIG_EXPECTED_ACTION))
+                    .setAttribute("turnstileAction", CloudflareTurnstileValidator.expectedAction(configMap))
                     .setAttribute("enableDebugLogging", Boolean.parseBoolean(configMap.getOrDefault(CONFIG_ENABLE_DEBUG_LOGGING, "false")));
             WidgetAppearance.fromConfig(configMap.get(CONFIG_WIDGET_APPEARANCE)).setAttributes(form);
             if (scriptInjection) {

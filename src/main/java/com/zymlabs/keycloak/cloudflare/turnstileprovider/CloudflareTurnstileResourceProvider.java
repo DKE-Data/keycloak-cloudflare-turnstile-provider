@@ -109,12 +109,7 @@ public class CloudflareTurnstileResourceProvider implements RealmResourceProvide
                 .build();
     }
 
-    /** The config.js script: sets the widget settings as global variables. */
-    static String configScript(String siteKey, String mode, String theme, String debug) {
-        return configScript(siteKey, mode, theme, debug, null);
-    }
-
-    /** The config.js script, with the widget's action when one is set. */
+    /** The config.js script: sets the widget settings (and its action, when set) as global variables. */
     static String configScript(String siteKey, String mode, String theme, String debug, String action) {
         // Use defaults if not specified
         String widgetMode = WidgetAppearance.fromConfig(mode).value();
@@ -138,7 +133,7 @@ public class CloudflareTurnstileResourceProvider implements RealmResourceProvide
                 escapeJavaScriptString(siteKey),
                 escapeJavaScriptString(widgetMode),
                 escapeJavaScriptString(widgetTheme),
-                action == null || action.isBlank() ? "" : "window.TURNSTILE_CONFIG.action = " + escapeJavaScriptString(action.trim()) + ";\n"
+                action == null || action.isBlank() ? "" : "window.TURNSTILE_CONFIG.action = " + escapeJavaScriptString(action) + ";\n"
         );
     }
 

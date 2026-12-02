@@ -254,7 +254,9 @@ key's mode.
 Both are off unless set. With **Expected Hostnames**, a token is accepted only if Cloudflare reports
 one of the listed hostnames (compared without case); with **Expected Action**, the widget is rendered
 with that `data-action` (every implementation method) and a token is accepted only if Cloudflare
-reports the same action, so a token solved on another form doesn't pass. A mismatch is a failed
+reports the same action, so a token solved on another form doesn't pass. The action is trimmed and
+must be 1-32 letters, digits, `-` and `_`; any other value refuses every token and is logged as a
+warning. A mismatch is a failed
 verification like a token Cloudflare rejects (same message, Verification Failure Action, events and
 records); its error code, `hostname-mismatch` or `action-mismatch`, appears in the log and wherever
 Cloudflare's own error codes do (`cloudflare_turnstile_errors`). Tokens longer than 2048 characters
